@@ -19,6 +19,30 @@ jobs:
       - name: Extract Android project
         run: unzip -o WISTARA-LIFE-CONTROL-source.zip
 
+      - name: Add Usage Stats Permission
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("wistara-life-control/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+
+          permission = '<uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />'
+
+          if permission not in s:
+              s = re.sub(
+                  r'(<manifest\b[^>]*>)',
+                  r'\1\n    ' + permission,
+                  s,
+                  count=1
+              )
+              p.write_text(s)
+              print("Izin Usage Stats berhasil ditambahkan.")
+          else:
+              print("Izin Usage Stats sudah tersedia.")
+          PY
+
         
       - name: Fix accessibility description
         run: |
