@@ -19,6 +19,38 @@ jobs:
       - name: Extract Android project
         run: unzip -o WISTARA-LIFE-CONTROL-source.zip
 
+        
+      - name: Fix accessibility description
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("wistara-life-control/app/src/main/res/xml/focus_accessibility.xml")
+          s = p.read_text()
+
+          old = 'android:description="Mendeteksi aplikasi hiburan yang dibuka untuk membantu fokus"'
+          new = 'android:description="@string/focus_accessibility_description"'
+
+          if old not in s:
+              raise SystemExit("Deskripsi lama tidak ditemukan!")
+
+          p.write_text(s.replace(old, new))
+
+          values = Path("wistara-life-control/app/src/main/res/values")
+          values.mkdir(parents=True, exist_ok=True)
+
+          resource = values / "focus_strings.xml"
+          resource.write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<resources>\n'
+              '    <string name="focus_accessibility_description">Mendeteksi aplikasi hiburan yang dibuka untuk membantu fokus</string>\n'
+              '</resources>\n'
+          )
+
+          print("Accessibility description berhasil diperbaiki.")
+          PY
+
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
