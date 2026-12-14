@@ -50,6 +50,33 @@ jobs:
           print("Accessibility description berhasil diperbaiki.")
           PY
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("wistara-life-control/app/build.gradle.kts")
+          s = p.read_text()
+
+          if "compileOptions" not in s:
+              s = s.replace(
+                  "android {",
+                  """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """,
+                  1
+              )
+
+          p.write_text(s)
+          print("Java dan Kotlin berhasil disamakan ke JVM 17.")
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
