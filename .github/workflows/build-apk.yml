@@ -43,7 +43,6 @@ jobs:
               print("Izin Usage Stats sudah tersedia.")
           PY
 
-        
       - name: Fix accessibility description
         run: |
           python3 - <<'PY'
@@ -122,8 +121,29 @@ jobs:
       - name: Build APK
         run: gradle --no-daemon -p wistara-life-control assembleDebug
 
+      - name: Sign APK with permanent key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > wistara-release-baru.jks
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks wistara-release-baru.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out WISTARA-LIFE-CONTROL-signed.apk \
+            wistara-life-control/app/build/outputs/apk/debug/app-debug.apk
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose WISTARA-LIFE-CONTROL-signed.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WISTARA-LIFE-CONTROL-APK
-          path: wistara-life-control/app/build/outputs/apk/debug/app-debug.apk
+          path: WISTARA-LIFE-CONTROL-signed.apk
